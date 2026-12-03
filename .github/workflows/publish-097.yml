@@ -1,6 +1,8 @@
 name: Publish v0.9.7 release assets
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -29,7 +31,7 @@ jobs:
           echo "4026ee8f68247441a8ade388f66787a6d74b0575379cd0e5904a37de2e3b3774  dist/Paofu-Setup-v0.9.7-x64.exe" | sha256sum -c -
           echo "6274ebbcd2dd94e4ecc54560e3fa50413610a8cf29a81270f90eb0a943907c93  dist/Paofu-v0.9.7-windows-x64.zip" | sha256sum -c -
 
-      - name: Create GitHub Release
+      - name: Create or update GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_NOTES: |
