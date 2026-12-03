@@ -1,0 +1,49 @@
+name: Publish Paofu 0.9.8
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/release-098.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Windows assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -L --fail --retry 3 -o Paofu-v0.9.8-windows-x64.zip "https://aka.doubaocdn.com/s/Gi3dy3X6ro"
+          curl -L --fail --retry 3 -o Paofu-Setup-v0.9.8-x64.exe "https://aka.doubaocdn.com/s/0hAvxJXNJf"
+          echo "ca1ca1ef0442435d1d1b54eb2a6bbebd7a905a7c4f73a424525c456356e42e9a  Paofu-v0.9.8-windows-x64.zip" | sha256sum -c -
+          echo "f5bbed0167e1e0e3d5a3704d3a0ae6a0bc8eb9ccda39088dd42ea5dea98808a1  Paofu-Setup-v0.9.8-x64.exe" | sha256sum -c -
+
+      - name: Create release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cat > release-notes.md <<'EOF'
+          ## 泡浮 0.9.8
+
+          - 修复设置页浅色主题泄漏到岛体根样式的问题；设置页浅色时，岛体仍保持自己的深色外观。
+          - 修复 Windows 版本资源中文乱码：ProductName、FileDescription、OriginalFilename 现在正确显示“泡浮”。
+          - 手机推送增加同 IP 失败限速：60 秒内输错 5 次锁定 60 秒；已有 iPhone 快捷指令无需重新配对。
+          - 安装包与免安装包均基于本次源码构建；升级保留设置、待办和连接记录。
+          - 安装包未做代码签名，Windows 可能提示“未知发布者”。
+
+          ### 文件
+          - `Paofu-Setup-v0.9.8-x64.exe`：安装版（推荐）
+          - `Paofu-v0.9.8-windows-x64.zip`：免安装版
+          EOF
+          if gh release view v0.9.8 >/dev/null 2>&1; then
+            gh release edit v0.9.8 --title "泡浮 0.9.8" --notes-file release-notes.md
+          else
+            gh release create v0.9.8 --title "泡浮 0.9.8" --notes-file release-notes.md
+          fi
+          gh release upload v0.9.8 Paofu-Setup-v0.9.8-x64.exe Paofu-v0.9.8-windows-x64.zip --clobber
